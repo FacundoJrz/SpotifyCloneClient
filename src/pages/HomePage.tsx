@@ -31,7 +31,7 @@ const mockPlaylists: PlaylistDto[] = [
 
 export const HomePage = () => {
     const [user, setUser] = useState<UsuarioDto | null>(null);
-    const [playlist, setPLaylist] = useState<PlaylistDto[]>(mockPlaylists)
+    const [playlist, setPlaylist] = useState<PlaylistDto[]>(mockPlaylists)
 
     useEffect(()=>{
         const storedUser = localStorage.getItem('usuario');
@@ -82,7 +82,7 @@ export const HomePage = () => {
                         </p>
                     </div>
                     
-                    <button className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase tracking-wider px-4 py-2 rounded-full transition shadow-lg hover:scale-105">
+                    <button className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase tracking-wider px-4 py-2 rounded-full transition shadow-lg hover:scale-105 cursor-pointer">
                         <Plus className="w-4 h-4" />
                         Nueva Playlist
                     </button>

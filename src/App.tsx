@@ -5,6 +5,7 @@ import {Login} from './pages/Login';
 import {HomePage} from './pages/HomePage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { MainLayout } from './components/MainLayout';
+import { SearchPage } from './pages/SearchPage';
 
 function App() {
 
@@ -18,6 +19,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<MainLayout/>}>
           <Route path='/' element={<HomePage/>}/>
+          <Route path='/search' element={<SearchPage />} />
           </Route>
         </Route> 
           {/*Redirecciona al home si modifican la ruta */}

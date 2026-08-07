@@ -1,17 +1,19 @@
-export interface ContenidoAudioDto {
-    id? : number;
-    spotifyId: string;
-    titulo?: string;
-    artista?: string;
-    duracionMs?: number;
-    imagenUrl?: string;
-
-}
+import type { ContenidoAudioDto } from "./contenidoAudio";
 
 export interface PlaylistDto{
     id: number;
     nombrePlaylist: string;
     descripcion: string;
     fechaCreacion: string;
-    elementos: ContenidoAudioDto[];
+    elementos?: ContenidoAudioDto[];
+}
+
+export interface CrearPlaylistDto{
+    nombre: string;
+    descripcion?: string;
+}
+
+export interface AgregarContenidoPlaylistDto{
+    spotifyId: string;
+    tipo: string;
 }
