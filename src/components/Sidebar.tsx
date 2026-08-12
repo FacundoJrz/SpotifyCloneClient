@@ -1,4 +1,4 @@
-import { Library, PlusSquare, Heart, Search, Music, Trash2 } from "lucide-react";
+import { Library, PlusSquare, LogOut, Search, Music, Trash2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { PlaylistDto } from "../interfaces/playlist";
@@ -37,6 +37,12 @@ export const Sidebar = () => {
         }
     };
 
+    const handleLogOut = () =>{
+
+        localStorage.removeItem('token');
+        navigate('/login')
+        }
+
     const handleEliminarPlaylist = async (playlistId: number, nombre: string, e: React.MouseEvent) =>{
 
         e.stopPropagation(); // detiene la propagación del evento para evitar que se elimine sin confirmación
@@ -55,7 +61,7 @@ export const Sidebar = () => {
     return(
         <aside className="w-64 bg-black p-6 flex flex-col justify-between h-full text-zinc-400 select-none">
             <div className="space-y-6 cursor-pointer" onClick={() =>{
-                navigate('/HomePage');
+                navigate('/');
             }}>
                 <div className="flex items-center gap-2 text-white font-bold text-xl px-2"/>
                 <span className="text-emerald-500 text-2xl font-black">Spotify</span>
@@ -97,7 +103,10 @@ export const Sidebar = () => {
                                 <div className="w-10 h-10 bg-zinc-800 rounded flex items-center justify-center text-zinc-400 group-hover:text-white">
                                     <Music className="w-5 h-5" />
                                 </div> 
-                                <div className="overflow-hidden">
+                                <div className="overflow-hidden"
+                                    onClick={() => {
+                                        navigate(`/playlist/${playlist.id}`);
+                                    }}>
                                     <p className="text-sm font-medium text-white truncate">{playlist.nombrePlaylist}</p>
                                     <p className="text-xs text-zinc-500">Playlist</p>
                                 </div>
@@ -111,6 +120,13 @@ export const Sidebar = () => {
                             </li>
                         )})}
                     </ul>
+                    <div className="mt-auto pt-4 border-t border-zinc-800">
+                        <button onClick={handleLogOut}
+                                className="flex items-center gap-3 w-full p-2 text-zinc-400 hover:text-red-400 hover:bg-zinc-900 rounded-md text-sm font-medium transition">
+                            <LogOut className="w-5 h-5" />
+                            <span>Cerrar sesión</span>
+                        </button>
+                    </div>
             </div>
         </aside>
     );

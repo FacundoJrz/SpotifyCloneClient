@@ -31,7 +31,6 @@ export const Login = () => {
         localStorage.setItem('token', token);
         localStorage.setItem('usuario', JSON.stringify(usuario));
 
-        console.log('¡Sesión iniciada con éxito!', usuario);
         navigate('/', {replace: true });
 
       // TODO: Redirigir al usuario con React Router

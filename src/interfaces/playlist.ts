@@ -16,4 +16,8 @@ export interface CrearPlaylistDto{
 export interface AgregarContenidoPlaylistDto{
     spotifyId: string;
     tipo: string;
+    nombre: string;
+    creador: string;
+    imagenUrl: string;
+    duracionMs: number;
 }

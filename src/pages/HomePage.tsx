@@ -2,36 +2,10 @@ import { useEffect, useState } from "react";
 import { Play, Music2, Plus } from "lucide-react";
 import type { UsuarioDto } from "../interfaces/auth";
 import type { PlaylistDto } from "../interfaces/playlist";
-
-// Mock de playlists alineado con PlaylistDto del backend
-const mockPlaylists: PlaylistDto[] = [
-    {
-        id: 1,
-        nombrePlaylist: 'Mis Favoritas',
-        descripcion: 'Rock de los 80 y clásicos de siempre',
-        fechaCreacion: '2026-07-27T00:00:00Z',
-        elementos: []
-    },
-    {
-        id: 2,
-        nombrePlaylist: 'Gym & Motivation',
-        descripcion: 'Electrónica y beats para entrenar',
-        fechaCreacion: '2026-07-25T00:00:00Z',
-        elementos: []
-    },
-    {
-        id: 3,
-        nombrePlaylist: 'Relax / Chillout',
-        descripcion: 'Música suave para concentrarse o estudiar',
-        fechaCreacion: '2026-07-20T00:00:00Z',
-        elementos: []
-    }
-];
-
-
+import { getMisPlaylists } from "../services/playlistService";
 export const HomePage = () => {
     const [user, setUser] = useState<UsuarioDto | null>(null);
-    const [playlist, setPlaylist] = useState<PlaylistDto[]>(mockPlaylists)
+    const [playlist, setPlaylist] = useState<PlaylistDto[]>([])
 
     useEffect(()=>{
         const storedUser = localStorage.getItem('usuario');
@@ -42,6 +16,18 @@ export const HomePage = () => {
                 console.error("Error al hacer parse de usuario", error);    
             }
         }
+    },[])
+
+    useEffect(() =>{
+        const cargarPlaylists = async () =>{
+            try{
+                const data = await getMisPlaylists();
+                setPlaylist(Array.isArray(data) ? data : [data])
+            }catch(err){
+                console.error("Error al cargar playlists del usuario", err);
+            }
+        };
+        cargarPlaylists()
     },[])
 
     const userName = user?.nombre || 'Usuario';
@@ -90,39 +76,47 @@ export const HomePage = () => {
 
                 {/* Grilla de playlists del usuario*/}
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                    {playlist.map((playlist) =>(
-                        <div key={playlist.id}
-                        className="group relative bg-zinc-900/40 hover:bg-zinc-800/60 p-4 rounded-md transition-all duration-300 cursor-pointer flex flex-col justify-between"
-                        >
-                            <div>
-                                {/*Portada de playlist*/}
-                                <div className="relative mb-4 aspect-square rounded-md bg-zinc-800/80 flex items-center justify-center shadow-lg overflow-hidden">
-                                    
-                                    <Music2 className="w-16 h-16 text-zinc-600 group-hover:scale-110 transition duration-300" />
+                    {playlist.map((playlist) => {
+                        const portadaPlaylist =
+                        playlist.elementos?.find((item) => item.imagenUrl)?.imagenUrl ?? null;
 
-                                    {/*Boton de Play Flotante*/}
-                                    <button className="absolute right-2 bottom-2 w-11 h-11 rounded-full bg-emerald-500 text-black flex items-center justify-center shadow-xl opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:scale-105 hover:bg-emerald-400">
-                                        <Play className="w-5 h-5 fill-current ml-0.5" />
-                                    </button>
-                                </div>
-                                {/*Nombre mapeado de la playlist*/}
-                                <h3 className="font-bold text-white text-sm truncate">
-                                    {playlist.nombrePlaylist}
-                                </h3>
-                                {/*Descripcion mapeada de la playlist*/}
-                                <p className="text-xs text-zinc-400 mt-1 line-clamp-2">
-                                    {playlist.descripcion || "Sin descripción"}
-                                </p>
-                            </div>
+                        return (
+                    <div
+                    key={playlist.id}
+                    className="group relative bg-zinc-900/40 hover:bg-zinc-800/60 p-4 rounded-md transition-all duration-300 cursor-pointer flex flex-col justify-between"
+                    >
+                    <div>
+                        <div className="relative mb-4 aspect-square rounded-md bg-zinc-800/80 flex items-center justify-center shadow-lg overflow-hidden">
+                        {portadaPlaylist ? (
+                            <img
+                            src={portadaPlaylist}
+                            alt={playlist.nombrePlaylist}
+                            className="w-full h-full object-cover"
+                            />
+                        ) : (
+                            <Music2 className="w-16 h-16 text-zinc-600 group-hover:scale-110 transition duration-300" />
+                        )}
 
-                            {/*Cantidad de elementos de la playlist*/}
-                            <div className="mt-4 pt-2 border-t border-zinc-800/50 flex justify-between items-center text-[11px] text-zinc-500">
-                                <span>
-                                    {playlist.elementos.length} canciones
-                                </span>
-                            </div>
-                        </div>   
-                    ))}
+                        <button className="absolute right-2 bottom-2 w-11 h-11 rounded-full bg-emerald-500 text-black flex items-center justify-center shadow-xl opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:scale-105 hover:bg-emerald-400">
+                            <Play className="w-5 h-5 fill-current ml-0.5" />
+                        </button>
+                        </div>
+
+                        <h3 className="font-bold text-white text-sm truncate">
+                        {playlist.nombrePlaylist}
+                        </h3>
+
+                        <p className="text-xs text-zinc-400 mt-1 line-clamp-2">
+                        {playlist.descripcion || "Sin descripción"}
+                        </p>
+                    </div>
+
+                    <div className="mt-4 pt-2 border-t border-zinc-800/50 flex justify-between items-center text-[11px] text-zinc-500">
+                        <span>{playlist.elementos?.length ?? 0} canciones</span>
+                    </div>
+                    </div>
+                );
+                })}
                 </div>
             </section>
         </div>

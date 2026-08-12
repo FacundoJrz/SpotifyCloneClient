@@ -1,7 +1,7 @@
 import type { ContenidoAudioDto } from "../interfaces/contenidoAudio"; 
 import { useEffect, useState } from "react";
 import { buscarContenido } from "../services/contenidoAudioServices";
-import { Loader, Music, Play, Radio, Search, Plus } from "lucide-react";
+import { Loader, Music, Play, Radio, Search } from "lucide-react";
 import type { PlaylistDto } from "../interfaces/playlist";
 import { agregarContenidoPlaylist, getMisPlaylists } from "../services/playlistService";
 
@@ -26,9 +26,15 @@ export const SearchPage = () => {
         getMisPlaylists().then((playlists) => setUserPlaylists(playlists)).catch(console.error);        
     }, []);
 
-    const handlerAgregarAPlaylist = async (playlistId: number, spotifyId: string, tipo: string) => {
+    const handlerAgregarAPlaylist = async (playlistId: number, contenido: ContenidoAudioDto) => {
         try {
-            await agregarContenidoPlaylist(playlistId, { spotifyId, tipo });
+            await agregarContenidoPlaylist(playlistId, { 
+                spotifyId: contenido.id,
+                tipo: contenido.tipo,
+                nombre: contenido.nombre,
+                creador: contenido.creador,
+                imagenUrl: contenido.imagenUrl,
+            duracionMs: contenido.duracionMs });
             alert('¡Agregado a la playlist con éxito!');
         } catch (err) {
             alert('No se pudo agregar a la playlist');
@@ -151,7 +157,7 @@ export const SearchPage = () => {
                                             defaultValue=""
                                             onChange={(e) => {
                                                 if (e.target.value) {
-                                                    handlerAgregarAPlaylist(Number(e.target.value), item.id, item.tipo);
+                                                    handlerAgregarAPlaylist(Number(e.target.value), item);
                                                     e.target.value = ''; // Resetear la selección
                                                 }
                                             }}

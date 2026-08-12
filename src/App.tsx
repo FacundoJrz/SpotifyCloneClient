@@ -6,7 +6,7 @@ import {HomePage} from './pages/HomePage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { MainLayout } from './components/MainLayout';
 import { SearchPage } from './pages/SearchPage';
-
+import { PlaylistPage } from './pages/PlaylistPage';
 function App() {
 
   return (
@@ -20,6 +20,8 @@ function App() {
           <Route element={<MainLayout/>}>
           <Route path='/' element={<HomePage/>}/>
           <Route path='/search' element={<SearchPage />} />
+          <Route path='/playlist' element={<PlaylistPage />} />
+          <Route path='/playlist/:id' element={<PlaylistPage />} />
           </Route>
         </Route> 
           {/*Redirecciona al home si modifican la ruta */}
