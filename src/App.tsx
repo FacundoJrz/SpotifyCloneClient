@@ -7,10 +7,12 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { MainLayout } from './components/MainLayout';
 import { SearchPage } from './pages/SearchPage';
 import { PlaylistPage } from './pages/PlaylistPage';
+import { PlayerProvider } from './context/PlayerContext';
+import { SpotifyCallback } from './pages/spotifyCallback';
 function App() {
-
   return (
     <BrowserRouter>
+      <PlayerProvider>    
       <Routes>
         {/*Rutas Publicas*/}
         <Route path='/login' element={<Login />}/>   
@@ -22,11 +24,13 @@ function App() {
           <Route path='/search' element={<SearchPage />} />
           <Route path='/playlist' element={<PlaylistPage />} />
           <Route path='/playlist/:id' element={<PlaylistPage />} />
+          <Route path='/spotify-callback' element={<SpotifyCallback />} />
           </Route>
         </Route> 
           {/*Redirecciona al home si modifican la ruta */}
           <Route path="*" element={<Navigate to="/" replace />} />        
         </Routes>
+        </PlayerProvider>
     </BrowserRouter>
   );
 }

@@ -14,10 +14,12 @@ export interface CrearPlaylistDto{
 }
 
 export interface AgregarContenidoPlaylistDto{
+    id: number;
     spotifyId: string;
     tipo: string;
     nombre: string;
     creador: string;
     imagenUrl: string;
     duracionMs: number;
+    previewUrl?: string;
 }

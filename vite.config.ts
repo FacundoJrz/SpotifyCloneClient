@@ -9,4 +9,12 @@ export default defineConfig({
     basicSsl(), //Genera certificados SSL automáticos
     tailwindcss() //plugin de librería tailwind para diseño 
   ],
+
+  server:{
+    hmr:{
+      protocol: 'wss',
+      host: 'localhost',
+      clientPort: 5173,
+    },
+  },
 });

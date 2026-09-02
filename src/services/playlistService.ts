@@ -26,7 +26,7 @@ export const agregarContenidoPlaylist = async ( playlistId: number, dto: Agregar
         return data;
     }; 
 
-export const eliminarContenidoPlaylist = async(playlistId: number, contenidoId: string):
+export const eliminarContenidoPlaylist = async(playlistId: number, contenidoId: number):
     Promise<void> =>{
         await api.delete(`Playlist/${playlistId}/contenido/${contenidoId}`)
     }; 

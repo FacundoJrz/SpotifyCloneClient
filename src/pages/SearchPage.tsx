@@ -29,12 +29,14 @@ export const SearchPage = () => {
     const handlerAgregarAPlaylist = async (playlistId: number, contenido: ContenidoAudioDto) => {
         try {
             await agregarContenidoPlaylist(playlistId, { 
-                spotifyId: contenido.id,
+                id: contenido.id,
+                spotifyId: contenido.spotifyId,
                 tipo: contenido.tipo,
                 nombre: contenido.nombre,
                 creador: contenido.creador,
                 imagenUrl: contenido.imagenUrl,
-            duracionMs: contenido.duracionMs });
+                duracionMs: contenido.duracionMs,
+                previewUrl: contenido.previewUrl ?? undefined,});
             alert('¡Agregado a la playlist con éxito!');
         } catch (err) {
             alert('No se pudo agregar a la playlist');
@@ -98,9 +100,9 @@ export const SearchPage = () => {
                     </h2>
 
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                        {result.map((item) => (
+                        {result.map((item, index) => (
                             <div
-                                key={item.id}
+                                key={item.id || `${item.id}-${index}`}
                                 className="group relative bg-zinc-900/40 hover:bg-zinc-800/60 p-4 rounded-md transition-all duration-300 flex flex-col justify-between"
                             >
                                 <div>

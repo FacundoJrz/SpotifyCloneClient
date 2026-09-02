@@ -1,12 +1,10 @@
 
-
-//Funcion para formatear la duración
-
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { PlaylistDto } from "../interfaces/playlist";
 import { eliminarContenidoPlaylist, getPlaylistById } from "../services/playlistService";
 import { Play, Shuffle, MoreHorizontal, Clock, Music, Trash2 } from "lucide-react";
+import { usePlayer } from "../context/PlayerContext";
 
 const formatDuration = (ms:number) =>{
 
@@ -19,6 +17,7 @@ const formatDuration = (ms:number) =>{
 
 export const PlaylistPage = () =>{
 
+    const { playTrack } = usePlayer()
     const {id} = useParams<{id: string}>();   // usando desestructuración el hook obtiene el valor del Id de la playlist   
     const [playlist, setPlaylist] = useState<PlaylistDto |  null>(null);
     const [loading, setLoading] = useState(true);
@@ -47,9 +46,14 @@ export const PlaylistPage = () =>{
 
     // función para manejar la eliminación de items
 
-    const handleQuitarItem = async (contenidoId: string, e: React.MouseEvent) =>{
+    const handleQuitarItem = async (contenidoId: number, e: React.MouseEvent) =>{
         e.stopPropagation();
         if(!playlist) return;
+        if(contenidoId === undefined || contenidoId === null){
+            console.error('handleQuitarItem: contenidoId inválido', contenidoId);
+
+            return;
+        }
 
         try{
             await eliminarContenidoPlaylist(playlist.id, contenidoId);
@@ -145,12 +149,15 @@ export const PlaylistPage = () =>{
             {elementos.map((item, index) => (
                 <div
                 key={item.id}
+                onClick={() =>[playTrack(item)]}
                 className="group grid grid-cols-[16px_4fr_2fr_minmax(120px,1fr)] gap-4 px-4 py-3 rounded-md items-center text-sm text-zinc-400 hover:bg-zinc-800/60 transition-colors"
                 >
                 {/* Número o Play en Hover */}
                 <div className="relative flex items-center justify-center">
                     <span className="group-hover:opacity-0 text-zinc-400 font-medium">{index + 1}</span>
-                    <button className="absolute opacity-0 group-hover:opacity-100 text-white">
+                    <button 
+                    onClick={(e) =>{e.stopPropagation(); playTrack(item);}}
+                    className="absolute opacity-0 group-hover:opacity-100 text-white">
                     <Play className="w-4 h-4 fill-current" />
                     </button>
                 </div>

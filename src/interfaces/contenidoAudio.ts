@@ -1,11 +1,13 @@
 
 export interface ContenidoAudioDto{
-    id: string;
+    id: number;
+    spotifyId: string;
     nombre: string;
     creador: string;
     imagenUrl: string;
     duracionMs: number;
-    tipo: 'Cancion' | 'Podcast';
+    tipo: string;
+    previewUrl?: string | null;
 }
 
 export interface CancionDetalleDto{

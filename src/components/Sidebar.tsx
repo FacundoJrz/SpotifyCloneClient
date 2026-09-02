@@ -1,8 +1,9 @@
-import { Library, PlusSquare, LogOut, Search, Music, Trash2 } from "lucide-react";
+import { Library, PlusSquare, LogOut, Search, Music, Trash2, Radio } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { PlaylistDto } from "../interfaces/playlist";
 import { crearPlaylists, eliminarPlaylist, getMisPlaylists } from "../services/playlistService";
+import { iniciarLoginSpotify } from "../services/spotifyAuthService";
 
 export const Sidebar = () => {
 
@@ -42,6 +43,10 @@ export const Sidebar = () => {
         localStorage.removeItem('token');
         navigate('/login')
         }
+
+    const handleConectarSpotify = () =>{
+        iniciarLoginSpotify();
+    }    
 
     const handleEliminarPlaylist = async (playlistId: number, nombre: string, e: React.MouseEvent) =>{
 
@@ -120,7 +125,12 @@ export const Sidebar = () => {
                             </li>
                         )})}
                     </ul>
-                    <div className="mt-auto pt-4 border-t border-zinc-800">
+                    <div className="mt-auto pt-4 border-t border-zinc-800 space-y-2">
+                        <button onClick={handleConectarSpotify}
+                        className="flex items-center gap-3 w-full p-2 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 rounded-md text-sm font-medium transition border border-emerald-500/20 cursor-pointer">
+                            <Radio className=" w-5 h-5" />
+                            <span>Conectar Spotify</span>
+                        </button>
                         <button onClick={handleLogOut}
                                 className="flex items-center gap-3 w-full p-2 text-zinc-400 hover:text-red-400 hover:bg-zinc-900 rounded-md text-sm font-medium transition">
                             <LogOut className="w-5 h-5" />
