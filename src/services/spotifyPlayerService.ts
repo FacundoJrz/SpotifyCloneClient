@@ -88,3 +88,32 @@ export const playTrack = async (
     throw error;
     }
 };
+
+export const playTracks = async (
+    deviceId: string,
+    trackUris: string[],
+    token: string,
+    startIndex = 0
+): Promise<void> => {
+    try {
+        const response = await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${deviceId}`, {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                uris: trackUris,
+                offset: startIndex > 0 ? { position: startIndex } : undefined,
+            }),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error?.message || 'No se pudo reproducir la cola de canciones');
+        }
+    } catch (error) {
+        console.error('Error reproduciendo cola de canciones en Spotify:', error);
+        throw error;
+    }
+};

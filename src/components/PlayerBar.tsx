@@ -10,18 +10,18 @@ const formatTime = (seconds: number) => {
 
 export const PlayerBar = () => {
   // 💡 Nota: Usamos 'duration' en lugar de 'durationTime' para coincidir con la interfaz del context
-        const { currentTrack, isPlaying, togglePlay, currentTime, durationTime, seek, volume, setVolume } = usePlayer();
+        const { currentTrack, isPlaying, togglePlay, currentTime, durationTime, seek, volume, setVolume, nextTrack, previousTrack } = usePlayer();
 
   // Cálculo de porcentajes para rellenar las barras de forma dinámica
         const progressPercent = durationTime > 0 ? (currentTime / durationTime) * 100 : 0;
         const volumePercent = volume * 100;
 
     return (
-    <footer className="h-24 bg-zinc-950 border-t border-zinc-800/80 px-4 flex items-center justify-between text-white fixed bottom-0 left-0 right-0 z-50 select-none">
+    <footer className="h-20 sm:h-24 bg-zinc-950 border-t border-zinc-800/80 px-2 sm:px-4 flex items-center justify-between text-white fixed bottom-0 left-0 right-0 z-50 select-none">
         
         {/* Info de la canción */}
-        <div className="flex items-center gap-3 w-1/4">
-            <div className="w-14 h-14 bg-zinc-800 rounded overflow-hidden flex-shrink-0 shadow-lg">
+        <div className="flex items-center gap-2 sm:gap-3 w-1/3 sm:w-1/4 min-w-0">
+            <div className="w-11 h-11 sm:w-14 sm:h-14 bg-zinc-800 rounded overflow-hidden flex-shrink-0 shadow-lg">
             {currentTrack?.imagenUrl ? (
                 <img
                 src={currentTrack.imagenUrl}
@@ -34,36 +34,36 @@ export const PlayerBar = () => {
                 </div>
             )}
             </div>
-            <div className="truncate">
-            <h4 className="text-sm font-semibold hover:underline cursor-pointer truncate">
-                {currentTrack ? currentTrack.nombre : 'Sin canción seleccionada'}
+            <div className="truncate min-w-0">
+            <h4 className="text-xs sm:text-sm font-semibold hover:underline cursor-pointer truncate">
+                {currentTrack ? currentTrack.nombre : 'Sin canción'}
             </h4>
-            <p className="text-xs text-zinc-400 hover:underline cursor-pointer truncate">
-                {currentTrack ? currentTrack.creador : 'Selecciona una lista o canción'}
+            <p className="text-[10px] sm:text-xs text-zinc-400 hover:underline cursor-pointer truncate">
+                {currentTrack ? currentTrack.creador : 'Selecciona una canción'}
             </p>
             </div>
             {currentTrack && (
-            <button className="text-zinc-400 hover:text-white transition ml-2">
+            <button className="hidden sm:inline-flex text-zinc-400 hover:text-white transition ml-2">
                 <Heart className="w-5 h-5" />
             </button>
             )}
         </div>
 
       {/* Botones de control */}
-        <div className="flex flex-col items-center gap-2 w-2/4 max-w-xl">
-            <div className="flex items-center gap-6 text-zinc-400">
-            <button className="hover:text-white transition">
+        <div className="flex flex-col items-center gap-1.5 sm:gap-2 flex-1 max-w-xl min-w-0">
+            <div className="flex items-center gap-3 sm:gap-6 text-zinc-400">
+            <button className="hidden sm:inline-flex hover:text-white transition">
                 <Shuffle className="w-4 h-4" />
             </button>
-            <button className="hover:text-white transition">
-                <SkipBack className="w-5 h-5 fill-current" />
+            <button onClick={previousTrack} className="hover:text-white transition">
+                <SkipBack className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
             </button>
 
           {/* Botón dinámico Play / Pause */}
             <button
                 onClick={togglePlay}
                 disabled={!currentTrack}
-                className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center hover:scale-105 transition disabled:opacity-50 disabled:hover:scale-100"
+                className="w-8 h-8 sm:w-8 sm:h-8 rounded-full bg-white text-black flex items-center justify-center hover:scale-105 transition disabled:opacity-50 disabled:hover:scale-100"
             >
                 {isPlaying ? (
                 <Pause className="w-4 h-4 fill-current" />
@@ -72,24 +72,22 @@ export const PlayerBar = () => {
                 )}
             </button>
 
-            <button className="hover:text-white transition">
-                <SkipForward className="w-5 h-5 fill-current" />
+            <button onClick={nextTrack} className="hover:text-white transition">
+                <SkipForward className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
             </button>
-            <button className="hover:text-white transition">
+            <button className="hidden sm:inline-flex hover:text-white transition">
                 <Repeat className="w-4 h-4" />
             </button>
         </div>
 
         {/* Barra de Tiempo interactiva */}
-        <div className="w-full flex items-center gap-2 text-xs text-zinc-400">
+        <div className="w-full flex items-center gap-2 text-[10px] sm:text-xs text-zinc-400">
             <span>{formatTime(currentTime)}</span>
             <div className="relative flex-1 h-1 bg-zinc-800 rounded-full group flex items-center">
-            {/* Relleno visual con ancho dinámico */}
             <div
                 style={{ width: `${progressPercent}%` }}
                 className="h-full bg-white group-hover:bg-emerald-500 rounded-full transition-colors"
             />
-            {/* Range input invisible para permitir click y arrastre */}
             <input
                 type="range"
                 min={0}
@@ -105,7 +103,7 @@ export const PlayerBar = () => {
         </div>
 
       {/* Control de Volumen interactivo */}
-        <div className="flex items-center justify-end gap-3 w-1/4 text-zinc-400">
+        <div className="hidden sm:flex items-center justify-end gap-3 w-1/4 text-zinc-400">
             <button onClick={() => setVolume(volume === 0 ? 0.7 : 0)}>
             {volume === 0 ? (
                 <VolumeX className="w-5 h-5 text-zinc-400 hover:text-white transition cursor-pointer" />
@@ -114,12 +112,10 @@ export const PlayerBar = () => {
             )}
         </button>
         <div className="relative w-24 h-1 bg-zinc-800 rounded-full group flex items-center">
-          {/* Relleno visual del volumen */}
             <div
                 style={{ width: `${volumePercent}%` }}
                 className="h-full bg-white group-hover:bg-emerald-500 rounded-full transition-colors"
             />
-          {/* Range input invisible para volumen */}
         <input
             type="range"
             min={0}

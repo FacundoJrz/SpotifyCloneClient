@@ -8,6 +8,10 @@ export interface PlayerContextType{
     durationTime: number;
     volume: number;
     playTrack: (track: ContenidoAudioDto) => void;
+    playQueue: (tracks: ContenidoAudioDto[], startIndex?: number) => void;
+    playShuffleQueue: (tracks: ContenidoAudioDto[]) => void;
+    nextTrack: () => void;
+    previousTrack: () => void;
     togglePlay: ()=> void;
     setVolume: (vol: number) => void;
     seek: (time: number) => void;

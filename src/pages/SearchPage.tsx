@@ -4,6 +4,8 @@ import { buscarContenido } from "../services/contenidoAudioServices";
 import { Loader, Music, Play, Radio, Search } from "lucide-react";
 import type { PlaylistDto } from "../interfaces/playlist";
 import { agregarContenidoPlaylist, getMisPlaylists } from "../services/playlistService";
+import { usePlayer } from "../context/PlayerContext";
+
 
 // Función para convertir de ms a MM:SS
 const formatDuration = (ms: number) => {
@@ -21,6 +23,7 @@ export const SearchPage = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [userPlaylists, setUserPlaylists] = useState<PlaylistDto[]>([]);
+    const { playTrack } = usePlayer();
 
     useEffect(() => {
         getMisPlaylists().then((playlists) => setUserPlaylists(playlists)).catch(console.error);        
@@ -131,7 +134,13 @@ export const SearchPage = () => {
                                         </span>
 
                                         {/* Botón Flotante de play */}
-                                        <button className="absolute right-2 bottom-2 w-11 h-11 rounded-full bg-emerald-500 text-black flex items-center justify-center shadow-xl opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:scale-105 hover:bg-emerald-400">
+                                        <button 
+                                        type="button"
+                                        onClick={(e) =>{
+                                            e.stopPropagation();
+                                            playTrack(item);
+                                        }}
+                                        className="absolute right-2 bottom-2 w-11 h-11 rounded-full bg-emerald-500 text-black flex items-center justify-center shadow-xl opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:scale-105 hover:bg-emerald-400">
                                             <Play className="w-5 h-5 fill-current ml-0.5"/>
                                         </button>
                                     </div>

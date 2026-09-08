@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, useCallback } f
 import type { ReactNode } from "react";
 import type { ContenidoAudioDto } from "../interfaces/contenidoAudio";
 import type { PlayerContextType } from "../interfaces/player";
-import { playTrack as spotifyPlayTrack } from "../services/spotifyPlayerService";
+import { playTrack as spotifyPlayTrack, playTracks as spotifyPlayTracks } from "../services/spotifyPlayerService";
 
 declare global {
     interface Window {
@@ -19,6 +19,8 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
     const [currentTime, setCurrentTime] = useState(0);
     const [durationTime, setDurationTime] = useState(0);
     const [volume, setVolumeState] = useState(0.7);
+    const [queue, setQueue] = useState<ContenidoAudioDto[]>([]);
+    const [queueIndex, setQueueIndex] = useState(0);
 
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const spotifyPlayerRef = useRef<any | null>(null);
@@ -35,7 +37,31 @@ useEffect(() => {
 
     const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
     const handleLoadedMetadata = () => setDurationTime(audio.duration);
-    const handleEnded = () => setIsPlaying(false);
+    const handleEnded = () => {
+        if (spotifyPlayerRef.current && isPremium) return;
+
+        if (!queue.length) {
+            setIsPlaying(false);
+            return;
+        }
+
+        if (queue.length > 1) {
+            const nextIndex = (queueIndex + 1) % queue.length;
+            setQueueIndex(nextIndex);
+            const nextSong = queue[nextIndex];
+            if (!nextSong) return;
+
+            if (audioRef.current) {
+                audioRef.current.src = nextSong.previewUrl ?? "";
+                audioRef.current.currentTime = 0;
+                audioRef.current.play();
+            }
+            SetCurrentTrack(nextSong);
+            setIsPlaying(true);
+        } else {
+            setIsPlaying(false);
+        }
+    };
 
     audio.addEventListener("timeupdate", handleTimeUpdate);
     audio.addEventListener("loadedmetadata", handleLoadedMetadata);
@@ -47,7 +73,8 @@ useEffect(() => {
         audio.removeEventListener("ended", handleEnded);
         audio.pause();
                 };
-        }, []);
+        }, [queue, queueIndex, isPremium]);
+        
 
   // 2. Leer token desde localStorage con la clave correcta
 useEffect(() => {
@@ -86,6 +113,16 @@ useEffect(() => {
                 setIsPlaying(false);
                 return;
             }
+
+            const currentUri = state.track_window?.current_track?.uri;
+            if (currentUri && queue.length) {
+                const matchedIndex = queue.findIndex((track) => `spotify:track:${track.spotifyId}` === currentUri);
+                if (matchedIndex >= 0) {
+                    setQueueIndex(matchedIndex);
+                    SetCurrentTrack(queue[matchedIndex]);
+                }
+            }
+
             setCurrentTime(state.position / 1000);
             setDurationTime(state.duration / 1000);
             setIsPlaying(!state.paused);
@@ -131,7 +168,7 @@ const playViaSpotify = useCallback(
     async (spotifyId: string, track: ContenidoAudioDto) => {
     if (!spotifyAccessToken || !spotifyDeviceId) return false;
     try {
-        if (audioRef.current) audioRef.current.pause(); // Pausar audio local si suena
+        if (audioRef.current) audioRef.current.pause();
         const uri = `spotify:track:${spotifyId}`;
         await spotifyPlayTrack(spotifyDeviceId, uri, spotifyAccessToken);
 
@@ -145,6 +182,30 @@ const playViaSpotify = useCallback(
     },
     [spotifyAccessToken, spotifyDeviceId]
         );
+
+const playSpotifyQueue = useCallback(async (tracks: ContenidoAudioDto[], startIndex = 0) => {
+    if (!spotifyAccessToken || !spotifyDeviceId || !tracks.length) return false;
+
+    const validTracks = tracks.filter((track) => track.spotifyId);
+    if (!validTracks.length) return false;
+
+    const uris = validTracks.map((track) => `spotify:track:${track.spotifyId}`);
+
+    try {
+        if (audioRef.current) audioRef.current.pause();
+        await spotifyPlayTracks(spotifyDeviceId, uris, spotifyAccessToken, startIndex);
+
+        const startTrack = validTracks[startIndex] ?? validTracks[0];
+        if (startTrack) {
+            SetCurrentTrack(startTrack);
+            setIsPlaying(true);
+        }
+        return true;
+    } catch (err) {
+        console.error("Error al reproducir la cola vía Spotify SDK:", err);
+        return false;
+    }
+}, [spotifyAccessToken, spotifyDeviceId]);
 
 const playTrack = async (track: ContenidoAudioDto) => {
     if (spotifyAccessToken && isPremium && track.spotifyId) {
@@ -166,6 +227,56 @@ const playTrack = async (track: ContenidoAudioDto) => {
         }
     };
 
+const playQueue = useCallback(async (tracks: ContenidoAudioDto[], startIndex = 0) => {
+    if (!tracks.length) return;
+
+    const safeIndex = Math.min(Math.max(startIndex, 0), tracks.length - 1);
+    setQueue(tracks);
+    setQueueIndex(safeIndex);
+
+    if (spotifyAccessToken && isPremium && tracks.some((track) => track.spotifyId)) {
+        const ok = await playSpotifyQueue(tracks, safeIndex);
+        if (ok) return;
+    }
+
+    const selected = tracks[safeIndex];
+    if (!selected) return;
+
+    void playTrack(selected);
+}, [spotifyAccessToken, isPremium, playSpotifyQueue, playTrack]);
+
+const nextTrack = useCallback(() => {
+    if (!queue.length) return;
+
+    if (spotifyPlayerRef.current && isPremium) {
+        spotifyPlayerRef.current.nextTrack();
+        return;
+    }
+
+    const nextIndex = (queueIndex + 1) % queue.length;
+    setQueueIndex(nextIndex);
+    const track = queue[nextIndex];
+    if (track) {
+        void playTrack(track);
+    }
+}, [queue, queueIndex, isPremium, playTrack]);
+
+const previousTrack = useCallback(() => {
+    if (!queue.length) return;
+
+    if (spotifyPlayerRef.current && isPremium) {
+        spotifyPlayerRef.current.previousTrack();
+        return;
+    }
+
+    const previousIndex = (queueIndex - 1 + queue.length) % queue.length;
+    setQueueIndex(previousIndex);
+    const track = queue[previousIndex];
+    if (track) {
+        void playTrack(track);
+    }
+}, [queue, queueIndex, isPremium, playTrack]);
+
 const togglePlay = () => {
     if (spotifyPlayerRef.current && isPremium) {
         spotifyPlayerRef.current.togglePlay();
@@ -181,6 +292,30 @@ const togglePlay = () => {
         setIsPlaying(true);
     }
         };
+
+const shuffleArray = <T,>(items: T[]) => {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+        };
+
+const playShuffleQueue = useCallback(async (tracks: ContenidoAudioDto[]) => {
+    if (!tracks.length) return;
+
+    const shuffled = shuffleArray(tracks);
+    setQueue(shuffled);
+    setQueueIndex(0);
+
+    if (spotifyAccessToken && isPremium && shuffled.some((track) => track.spotifyId)) {
+        const ok = await playSpotifyQueue(shuffled, 0);
+        if (ok) return;
+    }
+
+    void playTrack(shuffled[0]);
+}, [spotifyAccessToken, isPremium, playSpotifyQueue, playTrack]);
 
 const setVolume = (val: number) => {
     setVolumeState(val);
@@ -208,6 +343,10 @@ return (
         durationTime,
         volume,
         playTrack,
+        playQueue,
+        playShuffleQueue,
+        nextTrack,
+        previousTrack,
         togglePlay,
         setVolume,
         seek,
